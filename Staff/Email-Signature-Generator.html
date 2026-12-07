@@ -6,7 +6,7 @@
 <title>TJC Email Signature Generator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Jost:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
     --bg: #0f0f0f;
@@ -163,6 +163,25 @@ p { margin-bottom: 12px; color: var(--text-dim); }
     .form-row { grid-template-columns: 1fr; }
     .tab { padding: 10px 12px; font-size: 10px; }
 }
+
+/* Banner section (v1.2) */
+.form-textarea {
+    width: 100%; background: var(--panel-hi); border: 1px solid var(--border); color: var(--text);
+    font-family: var(--font-mono); font-size: 13px; padding: 10px 14px; outline: none;
+    resize: vertical; min-height: 80px; transition: border-color 0.15s ease;
+}
+.form-textarea:focus { border-color: var(--accent); }
+input[type=file].form-input { padding: 8px 14px; color: var(--text-dim); cursor: pointer; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.panel-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-faint);
+}
+.alert-warn { background: rgba(255, 170, 51, 0.08); border-left: 3px solid var(--warn); padding: 12px 16px; font-size: 12px; color: var(--text); margin-bottom: 16px; }
+.alert-warn .tag { color: var(--warn); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px; margin-bottom: 4px; }
+.stage { background: #fff; border: 1px solid var(--border); padding: 24px 16px; display: flex; justify-content: center; margin-bottom: 8px; }
+.stage canvas { display: block; width: 500px; max-width: 100%; height: auto; }
+@media (max-width: 640px) { .form-row-3 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -174,13 +193,13 @@ p { margin-bottom: 12px; color: var(--text-dim); }
         </div>
         <div class="doc-meta">
             <div><span class="label">Utility</span> / Email Signatures</div>
-            <div><span class="label">Version</span> / 1.1</div>
+            <div><span class="label">Version</span> / 1.2</div>
             <div><span class="label">Owner</span> / Sheldon</div>
         </div>
     </header>
 
     <p class="lede">
-        Pick the brand, enter your details. Get the standard The Jerky Co or Poppa Porky’s email signature as a ready-to-use HTML file. <strong>No copying an old one and swapping bits.</strong>
+        Pick the brand, enter your details. Get the standard The Jerky Co or Poppa Porky’s email signature as a ready-to-use HTML file, with an optional banner underneath: the shipping cut-off GIF or any image. <strong>No copying an old one and swapping bits.</strong>
     </p>
 
     <div class="tab-row" role="tablist">
@@ -238,9 +257,199 @@ p { margin-bottom: 12px; color: var(--text-dim); }
         </div>
     </section>
 
-    <section>
+    <section id="bn-section">
         <div class="section-header">
             <span class="section-num">02</span>
+            <h2 class="display section-title">Banner</h2>
+        </div>
+
+        <div class="panel">
+            <div class="form-row">
+                <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label" for="bn-mode">Banner under the signature <span class="opt">(optional)</span></label>
+                    <select class="form-select" id="bn-mode">
+                        <option value="none">None</option>
+                        <option value="gif">Shipping cut-off GIF</option>
+                        <option value="image">Your own image</option>
+                    </select>
+                </div>
+                <div class="form-group" id="bn-pos-group" style="margin-bottom:0; display:none;">
+                    <label class="form-label" for="bn-pos">Where it sits</label>
+                    <select class="form-select" id="bn-pos">
+                        <option value="above">Above the disclaimer</option>
+                        <option value="bottom">At the very bottom</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cut-off GIF -->
+        <div id="bn-gif" style="display:none">
+            <div class="panel">
+                <div class="panel-header">
+                    <span><span style="color: var(--accent); font-weight: 700;">A</span> &nbsp; GIF Wording</span>
+                    <span>DATE | HEADLINE | LINES</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="g-date">Cut-off date</label>
+                        <input type="date" class="form-input" id="g-date" value="2026-12-16" data-default="2026-12-16">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="g-label">Small line above the headline</label>
+                        <input type="text" class="form-input" id="g-label" value="Christmas shipping cut-off" data-default="Christmas shipping cut-off" maxlength="40" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="g-headline">Headline <span class="opt">(blank = built from the date)</span></label>
+                    <input type="text" class="form-input" id="g-headline" maxlength="40" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="g-lines">Cut-off details <span class="opt">(one per line, up to 3)</span></label>
+                    <textarea class="form-textarea" id="g-lines" rows="3">Standard shipping: order by 12pm AWST
+Express Post: last orders Fri 19 Dec
+Order early, Aus Post gets busy!</textarea>
+                </div>
+                <div class="alert-warn">
+                    <div class="tag">Heads up</div>
+                    The cut-off details are sample wording, not our real times. Swap in the actual times before you make the GIF.
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label" for="g-site">Bottom line <span class="opt">(optional)</span></label>
+                    <input type="text" class="form-input" id="g-site" value="thejerkyco.com.au" data-default="thejerkyco.com.au" maxlength="40" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span><span style="color: var(--accent); font-weight: 700;">B</span> &nbsp; GIF Look &amp; Motion</span>
+                    <span>500 × 150 IN THE SIGNATURE</span>
+                </div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label class="form-label" for="g-bg">Background</label>
+                        <select class="form-select" id="g-bg">
+                            <option value="black">Black</option>
+                            <option value="white">White</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="g-colour">Colour</label>
+                        <select class="form-select" id="g-colour">
+                            <option value="chilli">Chilli Red</option>
+                            <option value="xhot">XHot Red</option>
+                            <option value="bbq">BBQ Orange</option>
+                            <option value="trad">Trad Blue</option>
+                            <option value="texan">Texan Purple</option>
+                            <option value="green">Great Green</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="g-hold">Pause on circled date</label>
+                        <select class="form-select" id="g-hold">
+                            <option value="2">2 seconds</option>
+                            <option value="3" selected>3 seconds</option>
+                            <option value="4">4 seconds</option>
+                            <option value="5">5 seconds</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="margin-bottom:0">
+                        <label class="form-label" for="g-loop">Repeat</label>
+                        <select class="form-select" id="g-loop">
+                            <option value="0">Forever</option>
+                            <option value="3">3 times, then stop</option>
+                            <option value="1">Once, then stop</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0">
+                        <label class="form-label" for="g-size">Export size</label>
+                        <select class="form-select" id="g-size">
+                            <option value="2">Sharp: 1000 × 300 (shown at 500)</option>
+                            <option value="1">Small: 500 × 150</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="out-label">GIF Preview</div>
+            <div class="stage"><canvas id="g-preview" width="1000" height="300" aria-label="Animated preview of the cut-off banner"></canvas></div>
+            <p class="hint">Starts on the circled date, so older Outlook for Windows (which only shows the first frame) still shows the finished picture.</p>
+            <div class="btn-row" style="margin-top:16px; margin-bottom:8px;">
+                <button class="btn" id="g-make">Make GIF</button>
+                <button class="btn btn-secondary" id="g-dl" disabled>Download GIF</button>
+            </div>
+            <p class="hint" id="g-meta" style="margin-bottom:16px"></p>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span><span style="color: var(--accent); font-weight: 700;">C</span> &nbsp; After Uploading</span>
+                    <span>SHOPIFY › CONTENT › FILES</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="g-url">Uploaded GIF link</label>
+                        <input type="url" class="form-input" id="g-url" placeholder="https://cdn.shopify.com/s/files/...gif" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="g-link">Clicking it opens</label>
+                        <input type="url" class="form-input" id="g-link" value="https://thejerkyco.com.au" data-default="https://thejerkyco.com.au" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label" for="g-alt">Alt text <span class="opt">(shows if images are blocked)</span></label>
+                    <input type="text" class="form-input" id="g-alt" autocomplete="off">
+                </div>
+            </div>
+        </div>
+
+        <!-- Own image -->
+        <div id="bn-image" style="display:none">
+            <div class="panel">
+                <div class="panel-header">
+                    <span><span style="color: var(--accent); font-weight: 700;">A</span> &nbsp; Your Image</span>
+                    <span>JPG | PNG | GIF</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="i-url">Image link</label>
+                        <input type="url" class="form-input" id="i-url" placeholder="https://cdn.shopify.com/s/files/...png" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="i-width">Width in the signature <span class="opt">(px, max 500)</span></label>
+                        <input type="number" class="form-input" id="i-width" value="500" data-default="500" min="40" max="500" step="1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="i-file">Preview a file from your computer <span class="opt">(optional)</span></label>
+                    <input type="file" class="form-input" id="i-file" accept="image/*">
+                    <p class="hint">Only for checking the look. The signature needs the uploaded link above.</p>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="margin-bottom:0">
+                        <label class="form-label" for="i-link">Clicking it opens <span class="opt">(optional)</span></label>
+                        <input type="url" class="form-input" id="i-link" placeholder="https://thejerkyco.com.au/..." autocomplete="off">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0">
+                        <label class="form-label" for="i-alt">Alt text <span class="opt">(shows if images are blocked)</span></label>
+                        <input type="text" class="form-input" id="i-alt" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="bn-foot" style="display:none">
+            <p class="hint" id="bn-status"></p>
+            <div class="btn-row" style="margin-top:12px; margin-bottom:0;">
+                <button class="btn btn-secondary" id="bn-copy" disabled>Copy Banner Only</button>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="section-header">
+            <span class="section-num">03</span>
             <h2 class="display section-title">Output</h2>
         </div>
 
@@ -260,7 +469,7 @@ p { margin-bottom: 12px; color: var(--text-dim); }
 
     <section>
         <div class="section-header">
-            <span class="section-num">03</span>
+            <span class="section-num">04</span>
             <h2 class="display section-title">Using It</h2>
         </div>
         <ol class="steps">
@@ -268,15 +477,554 @@ p { margin-bottom: 12px; color: var(--text-dim); }
             <li>If the layout breaks on paste, use <strong>Copy HTML Code</strong> in an HTML signature field, or send the downloaded file to IT.</li>
             <li>Hours and address are on the signature as typed. Check them before you save.</li>
             <li>Poppa Porky’s staff: switch to the <strong>Poppa Porky’s</strong> tab first. The shared info@ inbox is filled in; swap it if you have your own.</li>
+            <li>Banner: pick it in section 02 and choose where it sits (Poppa Porky’s starts at the very bottom), make the GIF or choose your image, upload it to Shopify (Content › Files) and paste the link back in. Copy and download unlock once the link is there.</li>
+            <li>Already have a signature? <strong>Copy Banner Only</strong> and paste it under your existing one.</li>
         </ol>
     </section>
 
     <footer class="doc-footer">
-        TJC Email Signature Generator · v1.1 · Maintained by Sheldon
+        TJC Email Signature Generator · v1.2 · Maintained by Sheldon
     </footer>
 </div>
 
 <div class="toast" id="toast">Copied.</div>
+
+<script>
+// Optional banner under the signature: the shipping cut-off GIF maker, or any hosted image.
+// Exposes window.Banner = { state, row, brand, reset } for the main script's update().
+window.Banner = (function () {
+const $ = id => document.getElementById(id);
+const W = 500, H = 150;
+const FONT = "Jost, 'Futura PT', Futura, 'Century Gothic', sans-serif";
+const COLOURS = { chilli: '#EA0A1B', xhot: '#AD000D', bbq: '#F4731C', trad: '#3053C1', texan: '#A8228F', green: '#006039' };
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const FADE = 300, GAP = 300, DRAW = 900, DRAW_FRAMES = 18;
+const SITES = {
+    tjc: { site: 'thejerkyco.com.au', link: 'https://thejerkyco.com.au', name: 'The Jerky Co', pos: 'above' },
+    pp: { site: 'poppaporkys.com.au', link: 'https://www.poppaporkys.com.au/', name: 'Poppa Porky’s', pos: 'bottom' }
+};
+const GIF_FIELDS = ['g-date', 'g-label', 'g-headline', 'g-lines', 'g-site', 'g-bg', 'g-colour', 'g-hold', 'g-loop', 'g-size'];
+const DEFAULTS = {};
+document.querySelectorAll('#bn-section input:not([type=file]), #bn-section select, #bn-section textarea').forEach(el => { DEFAULTS[el.id] = el.value; });
+
+function parseDate(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+function opts() {
+    const d = parseDate($('g-date').value) || new Date(2026, 11, 16);
+    const auto = 'Order by ' + DAYS[d.getDay()].slice(0, 3) + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3);
+    const label = $('g-label').value.trim();
+    const headline = $('g-headline').value.trim() || auto;
+    return {
+        d, auto, label, headline,
+        dark: $('g-bg').value === 'black',
+        accent: COLOURS[$('g-colour').value] || COLOURS.chilli,
+        lines: $('g-lines').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 3),
+        site: $('g-site').value.trim(),
+        hold: (+$('g-hold').value || 3) * 1000,
+        loops: +$('g-loop').value || 0,
+        scale: +$('g-size').value || 2,
+        alt: (label ? label + ': ' : '') + headline
+    };
+}
+
+/* ---------- drawing ---------- */
+const easeInOut = x => x <= 0 ? 0 : x >= 1 ? 1 : (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+
+function spaced(ctx, text, x, y, sp, align) {
+    const chars = [...text];
+    const ws = chars.map(c => ctx.measureText(c).width);
+    const w = ws.reduce((a, b) => a + b, 0) + sp * Math.max(0, chars.length - 1);
+    let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+    ctx.textAlign = 'left';
+    chars.forEach((c, i) => { ctx.fillText(c, cx, y); cx += ws[i] + sp; });
+    return w;
+}
+function spacedWidth(ctx, text, sp) {
+    const chars = [...text];
+    return chars.reduce((a, c) => a + ctx.measureText(c).width, 0) + sp * Math.max(0, chars.length - 1);
+}
+function fitFont(ctx, weight, max, min, text, width, sp) {
+    let s = max;
+    for (; s > min; s -= 0.5) {
+        ctx.font = weight + ' ' + s + 'px ' + FONT;
+        if ((sp ? spacedWidth(ctx, text, sp) : ctx.measureText(text).width) <= width) break;
+    }
+    ctx.font = weight + ' ' + s + 'px ' + FONT;
+    return s;
+}
+
+const JITTER = [0, 0.6, -0.4, 0.8, -0.2, 0.5, -0.6, 0.3, 0.7, -0.5, 0.2, -0.3, 0.6, 0];
+
+function marker(ctx, cx, cy, rx, ry, p, a, col) {
+    if (p <= 0 || a <= 0) return;
+    const turns = 1.13, start = -2.3, rot = -0.1, full = turns * Math.PI * 2;
+    const end = full * p, steps = Math.max(2, Math.ceil(120 * p));
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = col;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+        const th = end * i / steps, k = th / full;
+        const r = 1.06 - 0.1 * k + 0.025 * Math.sin(th * 3 + 0.6);
+        const ang = start + th;
+        const px = Math.cos(ang) * rx * r, py = Math.sin(ang) * ry * r;
+        const qx = px * Math.cos(rot) - py * Math.sin(rot), qy = px * Math.sin(rot) + py * Math.cos(rot);
+        if (i) ctx.lineTo(cx + qx, cy + qy); else ctx.moveTo(cx + qx, cy + qy);
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+function draw(ctx, o, st) {
+    const ink = o.dark ? '#ffffff' : '#000000';
+    const body = o.dark ? '#d9d9d9' : '#2b2b2b';
+    const faint = o.dark ? '#8c8c8c' : '#707070';
+    ctx.fillStyle = o.dark ? '#000000' : '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    /* tear-off calendar */
+    const x = 22, y = 16, w = 112, hh = 30, bottom = 133, cx = x + w / 2;
+    if (!o.dark) { ctx.fillStyle = 'rgba(0,0,0,0.07)'; ctx.fillRect(x + 5, y + 6, w - 4, bottom - y + 4); }
+    ctx.fillStyle = o.dark ? '#4d4d4d' : '#d2d2d2';
+    ctx.fillRect(x + 4, y + 8, w - 8, bottom - y - 1);
+    ctx.fillStyle = o.dark ? '#9e9e9e' : '#e6e6e6';
+    ctx.fillRect(x + 2, y + 6, w - 4, bottom - y - 2);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + w, y);
+    const teeth = 13, tw = w / teeth;
+    for (let i = teeth; i >= 0; i--) ctx.lineTo(x + i * tw, bottom - (i % 2 ? 3.2 : 0) + JITTER[i]);
+    ctx.closePath();
+    ctx.fill();
+    if (!o.dark) { ctx.strokeStyle = '#dcdcdc'; ctx.lineWidth = 1; ctx.stroke(); }
+
+    ctx.fillStyle = o.accent;
+    ctx.fillRect(x, y, w, hh);
+    ctx.fillStyle = '#ffffff';
+    const month = MONTHS[o.d.getMonth()].toUpperCase();
+    fitFont(ctx, '700', 12, 8, month, w - 16, 2);
+    ctx.textBaseline = 'alphabetic';
+    spaced(ctx, month, cx, y + 21, 2, 'center');
+
+    [-30, 30].forEach(dx => {
+        ctx.fillStyle = o.dark ? '#000000' : '#ffffff';
+        ctx.beginPath(); ctx.arc(cx + dx, y + 7, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a9a9a9';
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx + dx - 2.5, y - 7, 5, 15, 2.5) : ctx.rect(cx + dx - 2.5, y - 7, 5, 15); ctx.fill();
+        ctx.fillStyle = '#e4e4e4';
+        ctx.fillRect(cx + dx - 1.2, y - 5, 1.2, 11);
+    });
+
+    ctx.fillStyle = '#000000';
+    ctx.font = '800 54px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.fillText(String(o.d.getDate()), cx, 100);
+    ctx.fillStyle = '#707070';
+    const day = DAYS[o.d.getDay()].toUpperCase();
+    ctx.font = '600 9px ' + FONT;
+    spaced(ctx, day, cx, 123, 1.6, 'center');
+
+    marker(ctx, cx, 81, 41, 27, st.p, st.a, o.accent);
+
+    /* info column */
+    const rx0 = 160, rw = W - rx0 - 16;
+    if (o.label) {
+        ctx.fillStyle = o.accent;
+        const t = o.label.toUpperCase();
+        fitFont(ctx, '700', 11, 8, t, rw, 1.6);
+        spaced(ctx, t, rx0, 36, 1.6, 'left');
+    }
+    ctx.fillStyle = ink;
+    const head = o.headline.toUpperCase();
+    fitFont(ctx, '800', 32, 14, head, rw);
+    ctx.textAlign = 'left';
+    ctx.fillText(head, rx0, 70);
+
+    const n = o.lines.length, step = n > 2 ? 15 : 16, ly0 = n > 2 ? 91 : 93;
+    o.lines.forEach((line, i) => {
+        const ly = ly0 + i * step;
+        ctx.fillStyle = o.accent;
+        ctx.fillRect(rx0, ly - 7, 5, 5);
+        ctx.fillStyle = body;
+        fitFont(ctx, '500', 12, 8, line, rw - 12);
+        ctx.textAlign = 'left';
+        ctx.fillText(line, rx0 + 12, ly);
+    });
+
+    if (o.site) {
+        ctx.fillStyle = faint;
+        const t = o.site.toUpperCase();
+        fitFont(ctx, '600', 9.5, 7, t, rw, 1.6);
+        spaced(ctx, t, rx0, 141, 1.6, 'left');
+    }
+}
+
+function stateAt(t, o) {
+    const L = o.hold + FADE + GAP + DRAW;
+    t = ((t % L) + L) % L;
+    if (t < o.hold) return { p: 1, a: 1 };
+    t -= o.hold;
+    if (t < FADE) return { p: 1, a: 1 - t / FADE };
+    t -= FADE;
+    if (t < GAP) return { p: 0, a: 1 };
+    t -= GAP;
+    return { p: easeInOut(t / DRAW), a: 1 };
+}
+
+/* ---------- GIF encoder (median-cut palette, delta frames, LZW) ---------- */
+function medianCut(items, n) {
+    const mk = list => {
+        let mn = [255, 255, 255], mx = [0, 0, 0], cnt = 0;
+        for (const [k, c] of list) {
+            const ch = [k & 255, (k >> 8) & 255, (k >> 16) & 255];
+            for (let j = 0; j < 3; j++) { if (ch[j] < mn[j]) mn[j] = ch[j]; if (ch[j] > mx[j]) mx[j] = ch[j]; }
+            cnt += c;
+        }
+        const rg = [mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]];
+        const chn = rg.indexOf(Math.max(...rg));
+        return { list, chn, score: list.length > 1 ? rg[chn] * Math.sqrt(cnt) : -1 };
+    };
+    const boxes = [mk(items)];
+    while (boxes.length < n) {
+        let bi = -1, best = 0;
+        boxes.forEach((b, i) => { if (b.score > best) { best = b.score; bi = i; } });
+        if (bi < 0) break;
+        const b = boxes[bi], sh = b.chn * 8;
+        b.list.sort((p, q) => ((p[0] >> sh) & 255) - ((q[0] >> sh) & 255));
+        const total = b.list.reduce((a, e) => a + e[1], 0);
+        let acc = 0, cut = 1;
+        for (let i = 0; i < b.list.length - 1; i++) { acc += b.list[i][1]; if (acc >= total / 2) { cut = i + 1; break; } cut = i + 1; }
+        boxes.splice(bi, 1, mk(b.list.slice(0, cut)), mk(b.list.slice(cut)));
+    }
+    return boxes.map(b => {
+        let r = 0, g = 0, bl = 0, c = 0;
+        for (const [k, w] of b.list) { r += (k & 255) * w; g += ((k >> 8) & 255) * w; bl += ((k >> 16) & 255) * w; c += w; }
+        return Math.round(r / c) | (Math.round(g / c) << 8) | (Math.round(bl / c) << 16);
+    });
+}
+
+function lzw(idx) {
+    const minSize = 8, clear = 256, eoi = 257, out = [];
+    let size = 9, next = 258, curBits = 0, nBits = 0, dict = new Map();
+    const emit = code => { curBits |= code << nBits; nBits += size; while (nBits >= 8) { out.push(curBits & 255); curBits >>>= 8; nBits -= 8; } };
+    emit(clear);
+    let prefix = idx[0];
+    for (let i = 1; i < idx.length; i++) {
+        const k = idx[i], key = (prefix << 8) | k, v = dict.get(key);
+        if (v !== undefined) { prefix = v; continue; }
+        emit(prefix);
+        if (next === 4096) { emit(clear); dict = new Map(); size = 9; next = 258; }
+        else { if (next >= (1 << size)) size++; dict.set(key, next++); }
+        prefix = k;
+    }
+    emit(prefix);
+    emit(eoi);
+    if (nBits > 0) out.push(curBits & 255);
+    return out;
+}
+
+function encodeGIF(frames, w, h, loops) {
+    const u32 = frames.map(f => new Uint32Array(f.data.buffer));
+    const boxes = u32.map((cur, i) => {
+        if (i === 0) return [0, 0, w - 1, h - 1];
+        const prev = u32[i - 1];
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) if (cur[row + x] !== prev[row + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+        }
+        return x1 < 0 ? null : [x0, y0, x1, y1];
+    });
+    const hist = new Map();
+    u32.forEach((cur, i) => {
+        const b = boxes[i]; if (!b) return;
+        for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) {
+            const k = cur[y * w + x] & 0xFFFFFF; hist.set(k, (hist.get(k) || 0) + 1);
+        }
+    });
+    const entries = [...hist.entries()].sort((a, b) => b[1] - a[1]);
+    const pal = entries.length <= 255 ? entries.map(e => e[0])
+        : entries.slice(0, 32).map(e => e[0]).concat(medianCut(entries.slice(32), 223));
+    const pr = pal.map(k => k & 255), pg = pal.map(k => (k >> 8) & 255), pb = pal.map(k => (k >> 16) & 255);
+    const cache = new Map();
+    const nearest = k => {
+        let v = cache.get(k); if (v !== undefined) return v;
+        const r = k & 255, g = (k >> 8) & 255, b = (k >> 16) & 255;
+        let bd = Infinity; v = 0;
+        for (let i = 0; i < pal.length; i++) {
+            const dr = r - pr[i], dg = g - pg[i], db = b - pb[i];
+            const d = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
+            if (d < bd) { bd = d; v = i; if (!d) break; }
+        }
+        cache.set(k, v); return v;
+    };
+
+    const out = [];
+    const w8 = v => out.push(v & 255), w16 = v => { w8(v); w8(v >> 8); }, ws = s => { for (const c of s) w8(c.charCodeAt(0)); };
+    ws('GIF89a'); w16(w); w16(h); w8(0xF7); w8(0); w8(0);
+    for (let i = 0; i < 256; i++) { w8(pr[i] || 0); w8(pg[i] || 0); w8(pb[i] || 0); }
+    if (loops !== 1) { w8(0x21); w8(0xFF); w8(11); ws('NETSCAPE2.0'); w8(3); w8(1); w16(loops === 0 ? 0 : loops - 1); w8(0); }
+
+    const shown = new Uint8Array(w * h);
+    const parts = [];
+    u32.forEach((cur, i) => {
+        const b = boxes[i];
+        if (!b) { parts[parts.length - 1].delay += frames[i].delay; return; }
+        const bw = b[2] - b[0] + 1, bh = b[3] - b[1] + 1, idx = new Uint8Array(bw * bh);
+        let n = 0;
+        for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++, n++) {
+            const p = y * w + x, v = nearest(cur[p] & 0xFFFFFF);
+            if (i > 0 && v === shown[p]) idx[n] = 255; else { idx[n] = v; shown[p] = v; }
+        }
+        parts.push({ b, bw, bh, idx, delay: frames[i].delay, trans: i > 0 });
+    });
+    parts.forEach(f => {
+        w8(0x21); w8(0xF9); w8(4); w8((1 << 2) | (f.trans ? 1 : 0)); w16(Math.max(2, Math.round(f.delay / 10))); w8(f.trans ? 255 : 0); w8(0);
+        w8(0x2C); w16(f.b[0]); w16(f.b[1]); w16(f.bw); w16(f.bh); w8(0);
+        w8(8);
+        const data = lzw(f.idx);
+        for (let i = 0; i < data.length; i += 255) { const len = Math.min(255, data.length - i); w8(len); for (let j = 0; j < len; j++) out.push(data[i + j]); }
+        w8(0);
+    });
+    w8(0x3B);
+    return { bytes: new Uint8Array(out), frames: parts.length, colours: pal.length };
+}
+
+function buildFrames(o) {
+    const S = o.scale, c = document.createElement('canvas');
+    c.width = W * S; c.height = H * S;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const seq = [{ st: { p: 1, a: 1 }, delay: o.hold }];
+    for (let k = 1; k <= 3; k++) seq.push({ st: { p: 1, a: 1 - k / 3 }, delay: k < 3 ? 100 : 100 + GAP });
+    for (let k = 1; k <= DRAW_FRAMES; k++) seq.push({ st: { p: easeInOut(k / DRAW_FRAMES), a: 1 }, delay: DRAW / DRAW_FRAMES });
+    return seq.map(s => {
+        ctx.setTransform(S, 0, 0, S, 0, 0);
+        draw(ctx, o, s.st);
+        return { data: ctx.getImageData(0, 0, c.width, c.height).data, delay: s.delay };
+    });
+}
+
+
+/* ---------- banner state for the signature ---------- */
+const isHttps = s => /^https:\/\/\S+$/i.test(s);
+const escA = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+let brandKey = 'tjc', gif = null, fileUrl = '', still = { key: '', url: '' }, dims = { src: '', w: 0, h: 0, failed: false };
+let cur = opts();
+
+function stillUrl(o) {
+    const key = JSON.stringify([o.d.getTime(), o.dark, o.accent, o.label, o.headline, o.lines, o.site]);
+    if (key !== still.key) {
+        const c = document.createElement('canvas');
+        c.width = W * 2; c.height = H * 2;
+        const x = c.getContext('2d');
+        x.setTransform(2, 0, 0, 2, 0, 0);
+        draw(x, o, { p: 1, a: 1 });
+        still = { key, url: c.toDataURL('image/png') };
+    }
+    return still.url;
+}
+
+function checkDims(ref) {
+    if (!ref || dims.src === ref) return;
+    dims = { src: ref, w: 0, h: 0, failed: false };
+    const im = new Image();
+    im.onload = () => { if (dims.src === ref) { dims.w = im.naturalWidth; dims.h = im.naturalHeight; update(); } };
+    im.onerror = () => { if (dims.src === ref) { dims.failed = true; update(); } };
+    im.src = ref;
+}
+
+function state() {
+    const s = rawState();
+    if (s.mode !== 'none') s.pos = $('bn-pos').value;
+    return s;
+}
+function rawState() {
+    const mode = $('bn-mode').value;
+    if (mode === 'gif') {
+        const url = $('g-url').value.trim(), link = $('g-link').value.trim();
+        return {
+            mode, src: isHttps(url) ? url : '', badUrl: !!url && !isHttps(url),
+            previewSrc: gif ? gif.url : stillUrl(cur),
+            link: isHttps(link) ? link : '', badLink: !!link && !isHttps(link),
+            alt: $('g-alt').value.trim() || cur.alt, w: W, h: H
+        };
+    }
+    if (mode === 'image') {
+        const url = $('i-url').value.trim(), link = $('i-link').value.trim();
+        const w = Math.min(500, Math.max(40, Math.round(+$('i-width').value) || 500));
+        const ref = isHttps(url) ? url : fileUrl;
+        checkDims(ref);
+        const h = (dims.src === ref && dims.w) ? Math.round(w * dims.h / dims.w) : 0;
+        return {
+            mode, src: isHttps(url) ? url : '', badUrl: !!url && !isHttps(url), previewSrc: fileUrl,
+            link: isHttps(link) ? link : '', badLink: !!link && !isHttps(link),
+            alt: $('i-alt').value.trim() || SITES[brandKey].name, w, h,
+            failed: dims.src === ref && dims.failed && !!ref
+        };
+    }
+    return { mode: 'none' };
+}
+
+function img(src, b) {
+    const tag = '<img src="' + escA(src) + '" alt="' + escA(b.alt) + '" width="' + b.w + '"' + (b.h ? ' height="' + b.h + '"' : '') +
+        ' style="display:block;width:' + b.w + 'px;max-width:100%;height:auto;border:0">';
+    return b.link ? '<a href="' + escA(b.link) + '" target="_blank">' + tag + '</a>' : tag;
+}
+// Table row that sits between the signature body and the disclaimer.
+function row(src, b) { return src ? '<tr><td style="padding-top:16px">' + img(src, b) + '</td></tr>' : ''; }
+
+// Called by the main update() with the banner state it just used.
+function status(b) {
+    const el = $('bn-status');
+    let msg = '', cls = '';
+    if (b.mode === 'none') { el.textContent = ''; return; }
+    if (b.badUrl) { msg = 'The ' + (b.mode === 'gif' ? 'GIF' : 'image') + ' link needs to start with https://'; cls = 'err'; }
+    else if (b.badLink) { msg = 'The “Clicking it opens” link needs to start with https://'; cls = 'err'; }
+    else if (!b.src && b.mode === 'gif') { msg = 'Make the GIF, download it, upload it to Shopify (Content › Files) and paste its link above. Until then the preview shows your local copy, and copying or downloading the signature stays off.'; cls = 'warn'; }
+    else if (!b.src) { msg = 'Paste the image’s https link (e.g. from Shopify Files). Copying or downloading the signature stays off until it’s in.'; cls = 'warn'; }
+    else if (b.failed) { msg = 'Couldn’t load that image to check its size. Make sure the link opens in a browser.'; cls = 'warn'; }
+    else { msg = 'Banner added ' + (b.pos === 'bottom' ? 'at the very bottom, under the disclaimer' : 'above the disclaimer') + ', ' + b.w + 'px wide.'; }
+    el.textContent = msg;
+    el.className = 'hint' + (cls ? ' ' + cls : '');
+    $('bn-copy').disabled = !(b.src && !b.badLink);
+}
+
+function showPanels() {
+    const m = $('bn-mode').value;
+    $('bn-gif').style.display = m === 'gif' ? '' : 'none';
+    $('bn-image').style.display = m === 'image' ? '' : 'none';
+    $('bn-foot').style.display = m === 'none' ? 'none' : '';
+    $('bn-pos-group').style.display = m === 'none' ? 'none' : '';
+}
+
+function dropGif(note) {
+    if (!gif) return;
+    URL.revokeObjectURL(gif.url);
+    gif = null;
+    $('g-dl').disabled = true;
+    $('g-meta').textContent = note || '';
+}
+
+/* ---------- live GIF preview ---------- */
+const pv = $('g-preview'), pctx = pv.getContext('2d');
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const t0 = performance.now();
+function tick(now) {
+    if ($('bn-mode').value === 'gif') {
+        pctx.setTransform(2, 0, 0, 2, 0, 0);
+        draw(pctx, cur, reduce ? { p: 1, a: 1 } : stateAt(now - t0, cur));
+    }
+    requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+const fontsReady = Promise.race([
+    Promise.all(['500 12px Jost', '600 10px Jost', '700 12px Jost', '800 40px Jost'].map(f => document.fonts.load(f))),
+    new Promise(r => setTimeout(r, 3000))
+]);
+fontsReady.then(() => { still.key = ''; if ($('bn-mode').value === 'gif') update(); });
+
+/* ---------- events ---------- */
+$('bn-mode').addEventListener('change', showPanels);
+GIF_FIELDS.forEach(id => {
+    const fn = () => {
+        cur = opts();
+        $('g-headline').placeholder = cur.auto;
+        $('g-alt').placeholder = cur.alt;
+        dropGif('Wording or look changed. Make the GIF again, and re-upload it if you already had.');
+    };
+    $(id).addEventListener('input', fn);
+    $(id).addEventListener('change', fn);
+});
+$('g-lines').addEventListener('input', () => update());
+$('i-file').addEventListener('change', () => {
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+    const f = $('i-file').files[0];
+    fileUrl = f ? URL.createObjectURL(f) : '';
+    update();
+});
+
+$('g-make').addEventListener('click', async () => {
+    const btn = $('g-make');
+    btn.disabled = true; btn.textContent = 'Making...';
+    await fontsReady;
+    await new Promise(r => setTimeout(r, 30));
+    try {
+        const o = opts();
+        const res = encodeGIF(buildFrames(o), W * o.scale, H * o.scale, o.loops);
+        dropGif();
+        const blob = new Blob([res.bytes], { type: 'image/gif' });
+        const name = 'TJC-Shipping-Cutoff-' + o.d.getDate() + '-' + MONTHS[o.d.getMonth()].slice(0, 3) + '-' + o.d.getFullYear() + '.gif';
+        gif = { blob, name, url: URL.createObjectURL(blob) };
+        $('g-dl').disabled = false;
+        $('g-meta').textContent = (W * o.scale) + ' × ' + (H * o.scale) + ' px · ' + Math.round(res.bytes.length / 1024) + ' KB · ' + res.frames + ' frames · ' + name + '. The signature preview below now uses it.';
+    } catch (e) {
+        $('g-meta').textContent = 'Something went wrong making the GIF: ' + e.message;
+    }
+    btn.disabled = false; btn.textContent = 'Make GIF';
+    update();
+});
+
+$('g-dl').addEventListener('click', () => {
+    if (!gif) return;
+    const a = document.createElement('a');
+    a.href = gif.url; a.download = gif.name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast('Downloaded.');
+});
+
+$('bn-copy').addEventListener('click', () => {
+    const b = state();
+    if (!b.src) return;
+    const html = img(b.src, b);
+    const done = () => toast('Banner copied.');
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+        navigator.clipboard.write([new ClipboardItem({
+            'text/html': new Blob([html], { type: 'text/html' }),
+            'text/plain': new Blob([html], { type: 'text/plain' })
+        })]).then(done, () => navigator.clipboard.writeText(html).then(done));
+    } else {
+        navigator.clipboard.writeText(html).then(done);
+    }
+});
+
+// Swap the GIF's site and click-through defaults when the brand tab changes, unless they were edited.
+function brand(b) {
+    const from = SITES[brandKey], to = SITES[b];
+    if ($('g-site').value.trim() === from.site) $('g-site').value = to.site;
+    if ($('g-link').value.trim() === from.link) $('g-link').value = to.link;
+    if ($('bn-pos').value === from.pos) $('bn-pos').value = to.pos;
+    brandKey = b;
+    cur = opts();
+    still.key = '';
+}
+
+function reset() {
+    Object.keys(DEFAULTS).forEach(id => { $(id).value = DEFAULTS[id]; });
+    $('i-file').value = '';
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+    fileUrl = '';
+    dropGif('');
+    const k = brandKey; brandKey = 'tjc'; brand(k);
+    $('g-headline').placeholder = cur.auto;
+    $('g-alt').placeholder = cur.alt;
+    showPanels();
+}
+
+$('g-headline').placeholder = cur.auto;
+$('g-alt').placeholder = cur.alt;
+showPanels();
+return { state, row, status, brand, reset };
+})();
+</script>
 
 <script>
 var CDN = 'https://cdn.shopify.com/s/files/1/0148/9646/3936/files/';
@@ -325,7 +1073,7 @@ function icon(key, alt) {
     return '<img src="' + ICON[key] + '" width="12" style="width:12px;vertical-align:-2px;border:0" alt="' + alt + '">';
 }
 
-function buildSignature(name, title, email, phone, hours) {
+function buildSignature(name, title, email, phone, hours, banner, bannerEnd) {
     var row1 = '';
     if (phone) {
         row1 += icon('phone', 'ph') + ' <a href="tel:' + phone.tel + '" ' + LINK + '>' + phone.display + '</a> &nbsp;';
@@ -342,8 +1090,8 @@ function buildSignature(name, title, email, phone, hours) {
         '<span style="font-size:16px;font-weight:bold;color:#121212;line-height:1.2">' + esc(name) + '</span><br>' +
         '<span style="font-size:13px;color:#121212;line-height:1.2">' + esc(title) + '</span></td></tr>' +
         '<tr><td width="497" style="width:497px;padding-top:10px;font-size:10px;white-space:nowrap;line-height:1.6">' + row1 + '<br>' + row2 + '</td></tr>' +
-        '<tr><td style="padding-top:10px"><table cellpadding="0" cellspacing="0" border="0"><tr>' + social + '</tr></table></td></tr></table></td></tr></table></td></tr>' +
-        '<tr><td style="padding-top:16px"><table cellpadding="0" cellspacing="0" border="0" width="500" style="width:500px"><tr><td style="font-size:10px;color:#121212;line-height:120%">' + DISCLAIMER + '</td></tr></table></td></tr></table></div>';
+        '<tr><td style="padding-top:10px"><table cellpadding="0" cellspacing="0" border="0"><tr>' + social + '</tr></table></td></tr></table></td></tr></table></td></tr>' + (banner || '') +
+        '<tr><td style="padding-top:16px"><table cellpadding="0" cellspacing="0" border="0" width="500" style="width:500px"><tr><td style="font-size:10px;color:#121212;line-height:120%">' + DISCLAIMER + '</td></tr></table></td></tr>' + (bannerEnd || '') + '</table></div>';
 }
 
 // Poppa Porky's: same icons and disclaimer, own logo strip, site and address. No socials.
@@ -355,20 +1103,26 @@ var PP = {
     map: 'https://maps.app.goo.gl/HknNz6PW3h6AVDQEA'
 };
 
-function buildPoppaPorkys(name, title, email, phone, hours) {
+// Contact lines use a fixed 20px line height with the size on every piece of text.
+// A unitless line-height (e.g. 2) gets multiplied by Outlook's default ~16px font on paste,
+// because Outlook drops the cell's font-size, which spaced the lines ~32px apart.
+var PP_LH = 'font-size:10px;line-height:20px;mso-line-height-rule:exactly';
+var PP_LINK = 'target="_blank" style="color:#212121;text-decoration:none;font-size:10px"';
+
+function buildPoppaPorkys(name, title, email, phone, hours, banner, bannerEnd) {
     var lines = [];
     if (phone) {
-        lines.push(icon('phone', 'ph') + ' <a href="tel:+61' + phone.tel.slice(1) + '" ' + LINK + '>' + phone.display + '</a>');
+        lines.push(icon('phone', 'ph') + ' <a href="tel:+61' + phone.tel.slice(1) + '" ' + PP_LINK + '>' + phone.display + '</a>');
     }
-    lines.push(icon('email', 'em') + ' <a href="mailto:' + escAttr(email) + '" ' + LINK + '>' + esc(email) + '</a>');
-    lines.push(icon('web', 'web') + ' <a href="' + PP.site + '" ' + LINK + '>' + PP.siteLabel + '</a>');
-    lines.push(icon('loc', 'loc') + ' <a href="' + PP.map + '" ' + LINK + '>' + PP.address + '</a>');
+    lines.push(icon('email', 'em') + ' <a href="mailto:' + escAttr(email) + '" ' + PP_LINK + '>' + esc(email) + '</a>');
+    lines.push(icon('web', 'web') + ' <a href="' + PP.site + '" ' + PP_LINK + '>' + PP.siteLabel + '</a>');
+    lines.push(icon('loc', 'loc') + ' <a href="' + PP.map + '" ' + PP_LINK + '>' + PP.address + '</a>');
     return '<div dir="ltr"><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Helvetica,Arial,sans-serif;color:#212121"><tr><td style="font-size:14px;padding-bottom:16px">Kind Regards</td></tr>' +
         '<tr><td><span style="font-size:16px;font-weight:bold;color:#121212;line-height:1.2">' + esc(name) + '</span><br>' +
         '<span style="font-size:13px;color:#121212;line-height:1.2">' + esc(title) + '</span></td></tr>' +
-        '<tr><td width="497" style="width:497px;padding-top:10px;font-size:10px;white-space:nowrap;line-height:2">' + lines.join('<br>') + '</td></tr>' +
-        '<tr><td style="padding-top:10px"><img src="' + PP.logo + '" width="196" height="50" alt="Poppa Porky&#39;s" style="width:196px;height:50px;border:0;display:block"></td></tr>' +
-        '<tr><td style="padding-top:10px"><table cellpadding="0" cellspacing="0" border="0" width="500" style="width:500px"><tr><td style="font-size:10px;color:#121212;line-height:120%">' + DISCLAIMER + '</td></tr></table></td></tr></table></div>';
+        '<tr><td width="497" style="width:497px;padding-top:10px;white-space:nowrap;' + PP_LH + '"><p style="margin:0;' + PP_LH + '">' + lines.join('<br>') + '</p></td></tr>' +
+        '<tr><td style="padding-top:10px"><img src="' + PP.logo + '" width="196" height="50" alt="Poppa Porky&#39;s" style="width:196px;height:50px;border:0;display:block"></td></tr>' + (banner || '') +
+        '<tr><td style="padding-top:10px"><table cellpadding="0" cellspacing="0" border="0" width="500" style="width:500px"><tr><td style="font-size:10px;color:#121212;line-height:120%">' + DISCLAIMER + '</td></tr></table></td></tr>' + (bannerEnd || '') + '</table></div>';
 }
 
 var BRANDS = {
@@ -399,6 +1153,7 @@ function switchBrand(b) {
     emailEl.placeholder = BRANDS[b].emailPh;
     document.getElementById('state-group').style.display = BRANDS[b].showState ? '' : 'none';
     document.getElementById('hours-group').style.display = BRANDS[b].useHours ? '' : 'none';
+    Banner.brand(b);
     update();
 }
 
@@ -450,8 +1205,15 @@ function update() {
 
     var pName = name || 'Full Name', pTitle = title || 'Position', pEmail = email && !emailBad ? email : B.previewEmail;
     var shownPhone = phone && (hours || !B.useHours) ? phone : null;
-    currentHtml = B.build(pName, pTitle, pEmail, shownPhone, hours);
-    document.getElementById('preview').innerHTML = currentHtml;
+    // Banner: the copied/downloaded HTML only ever uses the uploaded https link; the preview can show a local copy.
+    var bn = Banner.state();
+    if (bn.mode !== 'none' && (!bn.src || bn.badLink)) ok = false;
+    var bnRow = bn.mode === 'none' ? '' : Banner.row(bn.src, bn);
+    var bnPreview = bn.mode === 'none' ? '' : Banner.row(bn.src || bn.previewSrc, bn);
+    Banner.status(bn);
+    var atEnd = bn.pos === 'bottom';
+    currentHtml = B.build(pName, pTitle, pEmail, shownPhone, hours, atEnd ? '' : bnRow, atEnd ? bnRow : '');
+    document.getElementById('preview').innerHTML = B.build(pName, pTitle, pEmail, shownPhone, hours, atEnd ? '' : bnPreview, atEnd ? bnPreview : '');
     document.getElementById('code').textContent = currentHtml;
 
     var slug = (name || 'Signature').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Signature';
@@ -514,6 +1276,7 @@ function resetAll() {
     document.querySelectorAll('.form-input').forEach(function (el) { el.value = el.getAttribute('data-default') || ''; });
     document.getElementById('state').value = 'WA';
     document.getElementById('email').value = BRANDS[brand].defaultEmail;
+    Banner.reset();
     update();
 }
 
